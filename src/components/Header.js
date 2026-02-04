@@ -1,12 +1,13 @@
 'use client';
 import { useRouter } from 'next/navigation';
-import axios from 'axios';
+import useAuthStore from '@/store/useAuthStore';
 
-export default function Header({ toggleSidebar, user, isSidebarOpen, isMobile }) {
+export default function Header({ toggleSidebar, isSidebarOpen, isMobile }) {
   const router = useRouter();
+  const { user, logout } = useAuthStore();
 
   const handleLogout = async () => {
-    await axios.get('/api/auth/logout');
+    await logout();
     router.push('/login');
   };
 
@@ -26,7 +27,7 @@ export default function Header({ toggleSidebar, user, isSidebarOpen, isMobile })
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16"></path>
             </svg>
         </button>
-        <h1 className="text-lg font-bold bg-gradient-to-r from-lime-500 via-green-500 to-emerald-600 text-transparent bg-clip-text md:hidden">
+        <h1 className="text-lg font-bold bg-gradient-to-r from-lime-500 via-green-500 to-emerald-600 text-transparent bg-clip-text">
             Alameen CCTV
         </h1>
       </div>

@@ -3,10 +3,11 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useRouter } from 'next/navigation';
 import Loader from '@/components/Loader';
-// ...
+import useAuthStore from '@/store/useAuthStore';
+
 export default function ProfilePage() {
     const router = useRouter();
-    const [user, setUser] = useState(null);
+    const { user, updateUser, loading: authLoading } = useAuthStore();
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -16,37 +17,21 @@ export default function ProfilePage() {
         landmark: '',
         password: '' 
     });
-    const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
 
     useEffect(() => {
-        const fetchUser = async () => {
-            try {
-                const res = await axios.get('/api/auth/me');
-                if (res.data.user) {
-                    const u = res.data.user;
-                    setUser(u);
-                    setFormData({
-                        name: u.name || '',
-                        email: u.email || '',
-                        phone: u.phone || '',
-                        address: u.address || '',
-                        location: u.location || '',
-                        landmark: u.landmark || '',
-                        password: ''
-                    });
-                } else {
-                    router.push('/login');
-                }
-            } catch (err) {
-               console.error(err);
-               router.push('/login');
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchUser();
-    }, [router]);
+        if (user) {
+            setFormData({
+                name: user.name || '',
+                email: user.email || '',
+                phone: user.phone || '',
+                address: user.address || '',
+                location: user.location || '',
+                landmark: user.landmark || '',
+                password: ''
+            });
+        }
+    }, [user]);
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -61,7 +46,7 @@ export default function ProfilePage() {
 
             const res = await axios.patch(`/api/users/${user._id}`, payload);
             alert('Profile updated successfully');
-            setUser(res.data.user);
+            updateUser(res.data.user);
         } catch (err) {
             console.error(err);
             alert('Failed to update profile: ' + (err.response?.data?.message || err.message));
@@ -70,7 +55,7 @@ export default function ProfilePage() {
         }
     };
 
-    if (loading) return <div className="p-8"><Loader /></div>;
+    if (authLoading) return <div className="p-8"><Loader /></div>;
 
     return (
         <div className="min-h-screen bg-gray-50 p-6 flex justify-center">

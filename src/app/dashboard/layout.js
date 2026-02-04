@@ -3,51 +3,45 @@ import { useState, useEffect } from 'react';
 import { PageLoader } from '@/components/Loader';
 import Sidebar from '@/components/Sidebar';
 import Header from '@/components/Header';
-import axios from 'axios';
 import { useRouter } from 'next/navigation';
+import useAuthStore from '@/store/useAuthStore';
 
 export default function DashboardLayout({ children }) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true); // Default open/expanded
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
   const router = useRouter();
-
-  // Detect mobile
-    useEffect(() => {
-        const handleResize = () => {
-            setIsMobile(window.innerWidth < 768);
-            if (window.innerWidth < 768) {
-                setIsSidebarOpen(false); // Default closed on mobile
-            } else {
-                setIsSidebarOpen(true); // Default open on desktop
-            }
-        };
-        
-        handleResize(); // Init
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
+  
+  const { user, loading, fetchUser } = useAuthStore();
 
   useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const res = await axios.get('/api/auth/me');
-        if (!res.data.user) {
-           router.push('/login');
-        } else {
-           setUser(res.data.user);
-        }
-      } catch (err) {
-        router.push('/login');
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchUser();
-  }, [router]);
+  }, [fetchUser]);
+
+  useEffect(() => {
+    if (!loading && !user) {
+       router.push('/login');
+    }
+  }, [loading, user, router]);
+
+  useEffect(() => {
+    const handleResize = () => {
+        setIsMobile(window.innerWidth < 768);
+        if (window.innerWidth < 768) {
+            setIsSidebarOpen(false); 
+        } else {
+            setIsSidebarOpen(true); 
+        }
+    };
+    
+    handleResize(); 
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   if (loading) return <PageLoader />;
+
+  // Prevent rendering if not authenticated
+  if (!user) return null;
 
   return (
     <div className="flex h-screen bg-gray-50 overflow-hidden font-sans">
@@ -62,7 +56,6 @@ export default function DashboardLayout({ children }) {
         
         <Header 
             toggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)} 
-            user={user}
             isSidebarOpen={isSidebarOpen}
             isMobile={isMobile}
         />

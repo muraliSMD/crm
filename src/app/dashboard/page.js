@@ -77,25 +77,10 @@ function CustomerDashboard({ user }) {
     );
 }
 
-export default function DashboardPage() {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+import useAuthStore from '@/store/useAuthStore';
 
-  useEffect(() => {
-    const fetchUser = async () => {
-      try {
-        const res = await axios.get('/api/auth/me');
-        if (res.data.user) {
-          setUser(res.data.user);
-        }
-      } catch (err) {
-         // handled by layout primarily
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchUser();
-  }, []);
+export default function DashboardPage() {
+  const { user, loading } = useAuthStore();
 
   if (loading) return null; // Layout handles loading state too
   if (!user) return null;

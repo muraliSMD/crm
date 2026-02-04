@@ -4,8 +4,11 @@ import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import Link from 'next/link';
 
+import useAuthStore from '@/store/useAuthStore';
+
 export default function LoginPage() {
   const router = useRouter();
+  const { setUser } = useAuthStore();
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -23,7 +26,8 @@ export default function LoginPage() {
       const res = await axios.post('/api/auth/login', formData);
       if (res.status === 200) {
         // Redirect based on role
-        const role = res.data.user.role;
+        const role = res.data.user.role; // keep this if logic depends on it, but simpler:
+        setUser(res.data.user);
         router.push('/dashboard');
       }
     } catch (err) {
